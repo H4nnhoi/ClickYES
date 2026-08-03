@@ -23,7 +23,13 @@ const path = require('path');
 const { execFile } = require('child_process');
 
 const PORT = Number(process.env.CLICKYES_PORT || 4756);
-const REQUEST_TIMEOUT_MS = Number(process.env.CLICKYES_TIMEOUT_MS || 5 * 60 * 1000);
+const SETTINGS_FILE = path.join(__dirname, '.clickyes-settings.json');
+const envTimeout = process.env.CLICKYES_TIMEOUT_MS;
+let settings = { timeoutMs: envTimeout == null ? 0 : Math.max(0, Number(envTimeout) || 0) };
+try {
+  const saved = JSON.parse(fs.readFileSync(SETTINGS_FILE, 'utf8'));
+  if (envTimeout == null && Number.isFinite(saved.timeoutMs)) settings.timeoutMs = Math.max(0, saved.timeoutMs);
+} catch (_) {}
 const DECIDED_TTL_MS = 6000; // keep decided items visible in the UI briefly
 const UI_DIR = path.join(__dirname, 'ui');
 const IS_MAC = process.platform === 'darwin';
@@ -123,7 +129,7 @@ function notify(rec) {
   const nativeApp = NATIVE_APPS[rec.agent] || LEGACY_NATIVE_APP;
   if (fs.existsSync(nativeApp)) {
     const baseURL = `http://127.0.0.1:${PORT}`;
-    const lifetime = String(Math.ceil(REQUEST_TIMEOUT_MS / 1000) + 10);
+    const lifetime = settings.timeoutMs > 0 ? String(Math.ceil(settings.timeoutMs / 1000) + 10) : '0';
     execFile('open', [
       '-na', nativeApp, '--args',
       '--id', rec.id,
@@ -223,7 +229,7 @@ function json(res, code, obj) {
   res.end(JSON.stringify(obj));
 }
 
-const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css', '.svg': 'image/svg+xml', '.json': 'application/json' };
+const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css', '.svg': 'image/svg+xml', '.png': 'image/png', '.json': 'application/json' };
 
 function serveStatic(res, urlPath) {
   let rel = urlPath === '/' ? '/index.html' : urlPath;
@@ -266,13 +272,16 @@ const server = http.createServer(async (req, res) => {
     pending.set(rec.id, rec);
     notify(rec);
 
-    rec.timer = setTimeout(() => {
+    rec.timer = settings.timeoutMs > 0 ? setTimeout(() => {
       pending.delete(rec.id);
       try { json(res, 200, { action: 'timeout' }); } catch (_) {}
-    }, REQUEST_TIMEOUT_MS);
+    }, settings.timeoutMs) : null;
 
-    req.on('close', () => { // agent gave up / cancelled
-      if (pending.has(rec.id)) { clearTimeout(rec.timer); pending.delete(rec.id); }
+    res.on('close', () => { // agent gave up / cancelled
+      if (!res.writableEnded && pending.has(rec.id)) {
+        if (rec.timer) clearTimeout(rec.timer);
+        pending.delete(rec.id);
+      }
     });
     return; // response is sent later, on decide/timeout
   }
@@ -294,6 +303,23 @@ const server = http.createServer(async (req, res) => {
     return json(res, 200, { ok: true, pending: pending.size, platform: process.platform });
   }
 
+  if (req.method === 'GET' && url === '/api/settings') {
+    return json(res, 200, settings);
+  }
+
+  if (req.method === 'POST' && url === '/api/settings') {
+    const body = await readBody(req);
+    let p; try { p = JSON.parse(body || '{}'); } catch { return json(res, 400, { error: 'bad json' }); }
+    const timeoutMs = Number(p.timeoutMs);
+    if (!Number.isFinite(timeoutMs) || timeoutMs < 0 || timeoutMs > 24 * 60 * 60 * 1000) {
+      return json(res, 400, { error: 'timeoutMs must be between 0 and 86400000' });
+    }
+    settings = { timeoutMs: Math.round(timeoutMs) };
+    try { fs.writeFileSync(SETTINGS_FILE, JSON.stringify(settings, null, 2) + '\n'); }
+    catch (error) { return json(res, 500, { error: error.message }); }
+    return json(res, 200, settings);
+  }
+
   // --- static UI ---
   if (req.method === 'GET') return serveStatic(res, url);
 
@@ -307,7 +333,7 @@ server.listen(PORT, '127.0.0.1', () => {
   if (IS_MAC && !Object.values(NATIVE_APPS).every((app) => fs.existsSync(app))) {
     console.log('  native action buttons unavailable; run: bash build-native.sh');
   }
-  console.log(`  approval timeout: ${Math.round(REQUEST_TIMEOUT_MS / 1000)}s`);
+  console.log(`  approval timeout: ${settings.timeoutMs ? `${Math.round(settings.timeoutMs / 1000)}s` : 'until interaction'}`);
   if (process.argv.includes('--open')) openBrowser(url);
 });
 
