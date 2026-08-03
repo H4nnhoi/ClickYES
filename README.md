@@ -1,5 +1,7 @@
 # ClickYes
 
+![ClickYes banner](docs/assets/clickyes-readme-banner-1920x480.png)
+
 Surface **Claude Code** and **Codex CLI** approval requests as actionable macOS
 notifications, and answer them — **Yes / Yes, and… / No** — directly from the
 notification or the browser panel instead of the terminal prompt.
@@ -111,7 +113,7 @@ work (Codex acts on `deny` only).
 
 ### Fail-safe behavior
 
-If the daemon is down or the request times out (default **5 min**):
+If the daemon is down or a configured request timeout is reached:
 
 - **Claude Code** → `permissionDecision: ask` — falls back to the *native*
   permission prompt. It **never auto-allows** (auto-allow would silently bypass
@@ -140,10 +142,12 @@ Edit the `HIGH` / `MEDIUM` arrays in `daemon.js` to tune the rules.
 | Env var                | Default   | Meaning                                   |
 | ---------------------- | --------- | ----------------------------------------- |
 | `CLICKYES_PORT`        | `4756`    | Daemon port (set for both daemon + hook). |
-| `CLICKYES_TIMEOUT_MS`  | `300000`  | How long a request waits before timeout.  |
+| `CLICKYES_TIMEOUT_MS`  | `0`       | Wait timeout in ms; `0` keeps it pending until interaction. |
 | `CLICKYES_AGENT`       | `claude`  | Default agent if `--agent` is omitted.    |
 
 The daemon binds to `127.0.0.1` only — it is not reachable from the network.
+You can also change the timeout from the local UI. The setting is saved locally
+in `.clickyes-settings.json`; an environment variable takes precedence at startup.
 
 ---
 

@@ -56,7 +56,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCent
             return
         }
 
-        scheduleExit(after: request.lifetime)
+        if request.lifetime > 0 {
+            scheduleExit(after: request.lifetime)
+        }
         center.requestAuthorization(options: [.alert, .sound, .badge]) { [weak self] granted, error in
             if let error {
                 fputs("ClickYes notification authorization failed: \(error)\n", stderr)
