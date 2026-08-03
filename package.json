@@ -1,0 +1,12 @@
+{
+  "name": "clickyes",
+  "version": "1.0.0",
+  "description": "Surface Claude Code / Codex approval requests as native macOS notifications.",
+  "bin": { "clickyes": "daemon.js" },
+  "scripts": {
+    "start": "node daemon.js",
+    "open": "node daemon.js --open"
+  },
+  "engines": { "node": ">=18" },
+  "license": "MIT"
+}

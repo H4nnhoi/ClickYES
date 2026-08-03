@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ClickYes</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+  html, body { margin: 0; height: 100%; }
+  * { box-sizing: border-box; }
+  body { background: linear-gradient(155deg, oklch(0.46 0.11 265) 0%, oklch(0.55 0.12 285) 45%, oklch(0.7 0.09 320) 100%); }
+  ::-webkit-scrollbar { width: 0; height: 0; }
+</style>
+</helmet>
+<div style="min-height:100vh;padding:22px;font-family:-apple-system,BlinkMacSystemFont,'SF Pro Display','Segoe UI',sans-serif;">
+
+  <div style="max-width:520px;margin:0 auto;display:flex;flex-direction:column;gap:14px;">
+
+    <!-- connection status -->
+    <div style="display:flex;align-items:center;justify-content:space-between;padding:2px 6px;color:rgba(255,255,255,0.92);">
+      <div style="display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;">
+        <span style="width:16px;height:16px;border-radius:5px;background:oklch(0.58 0.19 255);display:inline-flex;align-items:center;justify-content:center;">
+          <span style="width:7px;height:4px;border-left:2px solid white;border-bottom:2px solid white;transform:rotate(-48deg);display:block;"></span>
+        </span>
+        ClickYes
+      </div>
+      <div style="display:flex;align-items:center;gap:7px;font-size:12px;color:rgba(255,255,255,0.8);">
+        <span style="width:8px;height:8px;border-radius:50%;background:{{ statusDot }};box-shadow:0 0 8px {{ statusDot }};"></span>
+        {{ statusText }}
+      </div>
+    </div>
+
+    <!-- empty state -->
+    <sc-if value="{{ isEmpty }}" hint-placeholder-val="{{ true }}">
+      <div style="background:rgba(250,250,252,0.6);backdrop-filter:blur(30px) saturate(160%);-webkit-backdrop-filter:blur(30px) saturate(160%);border:0.5px solid rgba(255,255,255,0.4);border-radius:26px;padding:32px 24px;text-align:center;box-shadow:0 14px 36px rgba(0,0,0,0.2);">
+        <div style="font-size:15px;font-weight:700;color:rgba(20,20,22,0.8);">No pending approvals</div>
+        <div style="font-size:12.5px;color:rgba(20,20,22,0.5);margin-top:6px;line-height:1.5;">Waiting for approval requests from Claude Code or Codex…<br>Keep this window open while you work.</div>
+      </div>
+    </sc-if>
+
+    <!-- request cards -->
+    <sc-for list="{{ notifications }}" as="item" hint-placeholder-count="1">
+      <div style="position:relative;overflow:hidden;background:rgba(250,250,252,0.74);backdrop-filter:blur(30px) saturate(180%);-webkit-backdrop-filter:blur(30px) saturate(180%);border:0.5px solid rgba(255,255,255,0.45);border-radius:28px;padding:18px 20px 16px;box-shadow:0 18px 44px rgba(0,0,0,0.24), 0 2px 8px rgba(0,0,0,0.1);">
+
+        <div style="position:absolute;left:8px;top:20px;bottom:20px;width:3px;border-radius:2px;background:{{ item.riskColor }};"></div>
+
+        <div onClick="{{ item.onToggle }}" style="cursor:pointer;padding-left:8px;">
+          <!-- header -->
+          <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:12px;">
+            <div style="display:flex;align-items:center;gap:11px;min-width:0;">
+              <div style="width:38px;height:38px;flex-shrink:0;border-radius:11px;background:oklch(0.58 0.19 255);display:flex;align-items:center;justify-content:center;box-shadow:0 2px 6px rgba(10,90,220,0.35);">
+                <div style="width:16px;height:9px;border-left:3px solid white;border-bottom:3px solid white;transform:rotate(-48deg) translateY(-2px);border-bottom-left-radius:2px;"></div>
+              </div>
+              <div style="min-width:0;">
+                <div style="display:flex;align-items:center;gap:7px;">
+                  <span style="font-size:12px;font-weight:700;color:rgba(20,20,22,0.6);letter-spacing:0.2px;">ClickYes</span>
+                  <span style="font-size:10.5px;font-weight:700;color:white;background:{{ item.modelColor }};padding:1.5px 8px;border-radius:999px;letter-spacing:0.2px;">{{ item.agentName }}</span>
+                </div>
+                <div style="font-size:11px;color:rgba(20,20,22,0.4);margin-top:2px;">AI approval request</div>
+              </div>
+            </div>
+            <div style="display:flex;flex-direction:column;align-items:flex-end;gap:7px;flex-shrink:0;">
+              <div style="display:flex;align-items:center;gap:8px;">
+                <span style="font-size:11.5px;color:rgba(20,20,22,0.42);">{{ item.timeStr }}</span>
+                <span style="font-size:12px;color:rgba(20,20,22,0.4);width:14px;text-align:center;">{{ item.chevron }}</span>
+              </div>
+              <div style="display:flex;align-items:center;gap:6px;background:{{ item.riskBg }};padding:3px 9px 3px 8px;border-radius:999px;">
+                <span style="width:7px;height:7px;border-radius:50%;background:{{ item.riskColor }};"></span>
+                <span style="font-size:11px;font-weight:700;color:{{ item.riskColor }};">{{ item.riskWord }}</span>
+              </div>
+            </div>
+          </div>
+
+          <div style="font-size:17px;font-weight:700;color:rgba(18,18,20,0.94);margin-top:13px;line-height:1.25;letter-spacing:-0.2px;">{{ item.title }}</div>
+
+          <div style="margin-top:9px;font-family:'SF Mono',ui-monospace,'Menlo',monospace;font-size:12.5px;color:rgba(20,20,22,0.7);background:rgba(0,0,0,0.045);border:0.5px solid rgba(0,0,0,0.05);border-radius:9px;padding:9px 12px;line-height:1.4;word-break:break-all;">{{ item.command }}</div>
+
+          <div style="margin-top:8px;font-size:11.5px;color:rgba(20,20,22,0.5);">{{ item.riskShort }} · {{ item.subline }}</div>
+        </div>
+
+        <!-- expanded -->
+        <sc-if value="{{ item.expanded }}" hint-placeholder-val="{{ false }}">
+          <div style="margin-top:14px;margin-left:8px;padding-top:14px;border-top:1px solid rgba(0,0,0,0.07);display:flex;flex-direction:column;gap:13px;">
+            <div>
+              <div style="font-size:10.5px;font-weight:700;letter-spacing:0.6px;text-transform:uppercase;color:rgba(20,20,22,0.42);margin-bottom:5px;">Working Directory</div>
+              <div style="font-family:'SF Mono',ui-monospace,monospace;font-size:11.5px;color:rgba(20,20,22,0.7);word-break:break-all;">{{ item.cwd }}</div>
+            </div>
+            <div style="display:flex;gap:10px;">
+              <div style="flex:1;background:rgba(0,0,0,0.035);border-radius:10px;padding:9px 11px;">
+                <div style="font-size:10px;font-weight:700;letter-spacing:0.4px;text-transform:uppercase;color:rgba(20,20,22,0.4);">Tool</div>
+                <div style="font-size:12.5px;font-weight:600;color:rgba(20,20,22,0.78);margin-top:3px;word-break:break-all;">{{ item.tool }}</div>
+              </div>
+              <div style="flex:1;background:rgba(0,0,0,0.035);border-radius:10px;padding:9px 11px;">
+                <div style="font-size:10px;font-weight:700;letter-spacing:0.4px;text-transform:uppercase;color:rgba(20,20,22,0.4);">Agent</div>
+                <div style="font-size:12.5px;font-weight:600;color:rgba(20,20,22,0.78);margin-top:3px;">{{ item.agentName }}</div>
+              </div>
+            </div>
+            <div>
+              <div style="font-size:10.5px;font-weight:700;letter-spacing:0.6px;text-transform:uppercase;color:rgba(20,20,22,0.42);margin-bottom:5px;">Risk Assessment</div>
+              <div style="font-size:12.5px;color:rgba(20,20,22,0.72);line-height:1.5;">{{ item.riskRationale }}</div>
+            </div>
+            <sc-if value="{{ item.hasRaw }}" hint-placeholder-val="{{ false }}">
+              <div>
+                <div style="font-size:10.5px;font-weight:700;letter-spacing:0.6px;text-transform:uppercase;color:rgba(20,20,22,0.42);margin-bottom:6px;">Raw Tool Input</div>
+                <div style="background:rgba(0,0,0,0.04);border-radius:10px;padding:9px 11px;font-family:'SF Mono',ui-monospace,'Menlo',monospace;font-size:11px;color:rgba(20,20,22,0.66);white-space:pre-wrap;word-break:break-all;max-height:180px;overflow:auto;">{{ item.rawInput }}</div>
+              </div>
+            </sc-if>
+          </div>
+        </sc-if>
+
+        <!-- buttons -->
+        <sc-if value="{{ item.showButtons }}" hint-placeholder-val="{{ true }}">
+          <div style="margin-top:15px;margin-left:8px;display:flex;border-top:1px solid rgba(0,0,0,0.07);">
+            <div onClick="{{ item.onYes }}" style="flex:1;text-align:center;padding:11px 0 3px;font-size:13.5px;font-weight:600;color:oklch(0.55 0.19 255);cursor:pointer;" style-hover="background:rgba(10,110,240,0.08)">Yes</div>
+            <div onClick="{{ item.onYesAnd }}" style="flex:1;text-align:center;padding:11px 0 3px;font-size:13.5px;font-weight:600;color:rgba(20,20,22,0.62);border-left:1px solid rgba(0,0,0,0.07);cursor:pointer;" style-hover="background:rgba(0,0,0,0.045)">Yes, and…</div>
+            <div onClick="{{ item.onNo }}" style="flex:1;text-align:center;padding:11px 0 3px;font-size:13.5px;font-weight:600;color:oklch(0.56 0.19 25);border-left:1px solid rgba(0,0,0,0.07);cursor:pointer;" style-hover="background:rgba(230,60,60,0.08)">No</div>
+          </div>
+        </sc-if>
+
+        <!-- yes, and… input -->
+        <sc-if value="{{ item.showInput }}" hint-placeholder-val="{{ false }}">
+          <div style="margin-top:14px;margin-left:8px;padding-top:14px;border-top:1px solid rgba(0,0,0,0.07);">
+            <div style="font-size:10.5px;font-weight:700;letter-spacing:0.6px;text-transform:uppercase;color:rgba(20,20,22,0.42);margin-bottom:6px;">Add instructions</div>
+            <input type="text" placeholder="e.g. Create a backup first, then proceed" value="{{ item.draft }}" onChange="{{ item.onDraftChange }}" style="width:100%;font-size:12.5px;padding:9px 11px;border-radius:9px;border:1px solid rgba(0,0,0,0.12);outline:none;background:rgba(255,255,255,0.92);color:rgba(20,20,22,0.9);" />
+            <div style="display:flex;gap:8px;margin-top:9px;">
+              <div onClick="{{ item.onCancel }}" style="flex:1;text-align:center;padding:9px 0;border-radius:9px;font-size:12.5px;font-weight:600;color:rgba(20,20,22,0.6);background:rgba(0,0,0,0.05);cursor:pointer;" style-hover="background:rgba(0,0,0,0.09)">Cancel</div>
+              <div onClick="{{ item.onSend }}" style="flex:1.4;text-align:center;padding:9px 0;border-radius:9px;font-size:12.5px;font-weight:700;color:white;background:oklch(0.55 0.19 255);cursor:pointer;" style-hover="background:oklch(0.5 0.19 255)">Approve &amp; Send</div>
+            </div>
+          </div>
+        </sc-if>
+
+        <!-- decided -->
+        <sc-if value="{{ item.showStatus }}" hint-placeholder-val="{{ false }}">
+          <div style="margin-top:14px;margin-left:8px;padding:11px 13px;border-radius:11px;background:{{ item.statusBg }};display:flex;align-items:center;gap:9px;">
+            <span style="width:19px;height:19px;border-radius:50%;background:{{ item.statusColor }};color:white;display:flex;align-items:center;justify-content:center;font-size:11px;flex-shrink:0;">{{ item.statusIcon }}</span>
+            <span style="font-size:13px;font-weight:700;color:{{ item.statusColor }};">{{ item.statusLabel }}</span>
+          </div>
+        </sc-if>
+
+      </div>
+    </sc-for>
+
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+const AGENTS = {
+  claude: { name: 'Claude', color: 'oklch(0.66 0.16 55)' },
+  codex:  { name: 'Codex',  color: 'oklch(0.6 0.1 195)' },
+  gpt5:   { name: 'GPT-5',  color: 'oklch(0.6 0.14 155)' },
+  gemini: { name: 'Gemini', color: 'oklch(0.6 0.15 255)' },
+};
+const RISK = {
+  safe:   { word: 'Safe',   color: 'oklch(0.52 0.13 150)', bg: 'oklch(0.95 0.045 150)', short: 'Read-only' },
+  medium: { word: 'Medium', color: 'oklch(0.6 0.13 78)',   bg: 'oklch(0.95 0.07 85)',   short: 'Modifies files / remote' },
+  high:   { word: 'High',   color: 'oklch(0.56 0.19 25)',  bg: 'oklch(0.95 0.05 25)',   short: 'High-impact / irreversible' },
+};
+const STATUS = {
+  yes:    { label: 'Approved',                    color: 'oklch(0.5 0.14 150)',  bg: 'oklch(0.95 0.05 150)', icon: '✓' },
+  no:     { label: 'Declined',                    color: 'oklch(0.56 0.18 27)',  bg: 'oklch(0.96 0.045 27)', icon: '✕' },
+  yesand: { label: 'Approved with instructions',  color: 'oklch(0.52 0.15 255)', bg: 'oklch(0.95 0.05 255)', icon: '➤' },
+};
+
+function relTime(ts, now) {
+  const s = Math.max(0, Math.round((now - ts) / 1000));
+  if (s < 5) return 'Now';
+  if (s < 60) return s + 's ago';
+  const m = Math.round(s / 60);
+  if (m < 60) return m + ' min ago';
+  return Math.round(m / 60) + 'h ago';
+}
+function shortPath(p) {
+  if (!p) return '';
+  const parts = String(p).split('/').filter(Boolean);
+  return parts.length <= 2 ? p : '…/' + parts.slice(-2).join('/');
+}
+
+class Component extends DCLogic {
+  state = { items: [], now: Date.now(), connected: false, tick: 0 };
+
+  componentDidMount() {
+    this.local = {};            // per-id UI state: { expanded, inputOpen, draft }
+    this._busy = false;
+    this.poll();
+    this._timer = setInterval(() => this.poll(), 1000);
+  }
+  componentWillUnmount() { clearInterval(this._timer); }
+
+  async poll() {
+    if (this._busy) return;
+    this._busy = true;
+    try {
+      const r = await fetch('/api/queue', { cache: 'no-store' });
+      const data = await r.json();
+      this.setState({ items: data.items || [], now: Date.now(), connected: true });
+    } catch (_) {
+      this.setState({ connected: false, now: Date.now() });
+    } finally { this._busy = false; }
+  }
+
+  loc(id) { this.local[id] = this.local[id] || { expanded: false, inputOpen: false, draft: '' }; return this.local[id]; }
+  bump() { this.setState(s => ({ tick: s.tick + 1 })); }
+
+  async decide(id, action, note) {
+    // optimistic: clear input state
+    const l = this.loc(id); l.inputOpen = false;
+    try {
+      await fetch('/api/decide', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id, action, note: note || '' }),
+      });
+    } catch (_) {}
+    this.poll();
+  }
+
+  handlersFor(id) {
+    this._h = this._h || {};
+    if (!this._h[id]) {
+      this._h[id] = {
+        onToggle: () => { const l = this.loc(id); l.expanded = !l.expanded; this.bump(); },
+        onYes: () => this.decide(id, 'yes'),
+        onNo: () => this.decide(id, 'no'),
+        onYesAnd: () => { const l = this.loc(id); l.inputOpen = true; this.bump(); },
+        onCancel: () => { const l = this.loc(id); l.inputOpen = false; l.draft = ''; this.bump(); },
+        onSend: () => this.decide(id, 'yesand', this.loc(id).draft),
+        onDraftChange: (e) => { this.loc(id).draft = e.target.value; this.bump(); },
+      };
+    }
+    return this._h[id];
+  }
+
+  renderVals() {
+    const now = this.state.now;
+    const notifications = (this.state.items || []).map(it => {
+      const agent = AGENTS[it.agent] || AGENTS.claude;
+      const risk = RISK[it.risk] || RISK.medium;
+      const l = this.loc(it.id);
+      const pendingItem = it.status === 'pending';
+      const st = STATUS[it.status] || null;
+      const hasRaw = !!(it.rawInput && it.rawInput.trim() && it.rawInput.trim() !== '{}');
+      return {
+        id: it.id,
+        agentName: agent.name,
+        modelColor: agent.color,
+        title: it.title,
+        command: it.command || '(no command)',
+        cwd: it.cwd || '(unknown)',
+        tool: it.tool,
+        rawInput: it.rawInput || '',
+        hasRaw,
+        riskWord: risk.word, riskColor: risk.color, riskBg: risk.bg, riskShort: risk.short,
+        riskRationale: it.riskRationale || '',
+        subline: it.tool + ' · ' + shortPath(it.cwd),
+        timeStr: relTime(it.createdAt, now),
+        expanded: !!l.expanded,
+        chevron: l.expanded ? '▴' : '▾',
+        showButtons: pendingItem && !l.inputOpen,
+        showInput: pendingItem && l.inputOpen,
+        showStatus: !pendingItem,
+        statusLabel: st ? st.label : '',
+        statusColor: st ? st.color : 'transparent',
+        statusBg: st ? st.bg : 'transparent',
+        statusIcon: st ? st.icon : '',
+        draft: l.draft || '',
+        ...this.handlersFor(it.id),
+      };
+    });
+    return {
+      notifications,
+      isEmpty: notifications.length === 0,
+      statusDot: this.state.connected ? 'oklch(0.75 0.16 150)' : 'oklch(0.65 0.2 25)',
+      statusText: this.state.connected ? 'Daemon connected' : 'Daemon offline',
+    };
+  }
+}
+</script>
+</body>
+</html>

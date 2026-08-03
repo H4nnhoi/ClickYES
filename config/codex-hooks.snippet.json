@@ -1,0 +1,17 @@
+{
+  "//": "Merge into ~/.codex/hooks.json. Replace __CLICKYES__ with the absolute path to your clickyes folder.",
+  "//2": "Requires [features] hooks = true in ~/.codex/config.toml. Run /hooks in Codex and trust the hook once.",
+  "//3": "PreToolUse covers the shell tool; Codex only acts on a 'deny' decision, which is how No / Yes-and are enforced.",
+  "hooks": {
+    "PreToolUse": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node __CLICKYES__/hook.js --agent codex"
+          }
+        ]
+      }
+    ]
+  }
+}
